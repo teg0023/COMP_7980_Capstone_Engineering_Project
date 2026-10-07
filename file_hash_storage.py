@@ -19,7 +19,7 @@ def collect_store_file_hashes():
     conn.autocommit = True
     c = conn.cursor()
     res = c.execute("""CREATE TABLE IF NOT EXISTS file_root_hashes(filepath, hash)""")
-
+    data = []
     path = pathlib.Path("/")
     for cwd, subdirs, files in path.walk():
         for file in files:
@@ -27,15 +27,17 @@ def collect_store_file_hashes():
                 if str(cwd.as_posix()) == '/':
                     filepath = f"{cwd.as_posix()}{file}"
                     filehash = hash_file(filepath)
-                    data = (filepath, filehash)
-                    res.execute("""INSERT INTO file_root_hashes VALUES(?, ?)""", data)
+                    data.append((filepath, filehash))
                 else:
                     filepath = f"{cwd.as_posix()}/{file}"
                     filehash = hash_file(filepath)
-                    data = (filepath, filehash)
-                    res.execute("""INSERT INTO file_root_hashes VALUES(?, ?)""", data)
+                    data.append((filepath, filehash))
             except Exception:
                 if str(cwd.as_posix()) == '/':
                     print(f"{cwd.as_posix()}{file} does not exist or cannot be opened")
                 else:
                     print(f"{cwd.as_posix()}/{file} does not exist or cannot be opened")
+
+    for row in data:
+        res.execute("""INSERT INTO file_root_hashes VALUES (?, ?)""", row)
+    res.close()
