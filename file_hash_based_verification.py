@@ -25,16 +25,46 @@ def find_modified_files(res):
             modifiedFilesCount = modifiedFilesCount + 1
             modifiedFiles.append(r[0])
 def find_deleted_files(res):
-    for row in res.execute("""SELECT file_root_hashes.filepath FROM file_root_hashes WHERE file_root_hashes.filehash NOT IN (SELECT temp_hashes.filehash FROM temp_hashes)"""):
+    for row in res.execute("""SELECT file_root_hashes.filepath FROM file_root_hashes WHERE file_root_hashes.filehash NOT IN (SELECT temp_hashes.filehash FROM temp_hashes) ORDER BY file_root_hashes.filepath"""):
         r = str(row)
         r = r.removeprefix("(").removesuffix(")")
         deletedFiles.append(r)
         deletedFilesCount = deletedFilesCount + 1
 
 def find_copied_or_moved_files(res):
-    return
+
+    for row in res.execute("""SELECT temp_hashes.filepath FROM temp_hashes EXCEPT SELECT file_root_hashes.filepath FROM file_root_hashes WHERE temp_hashes.filehash IN (SELECT file_root_hashes.filehash FROM file_root_hashes) ORDER BY temp_hashes.filepath"""):
+        r = str(row)
+        r = r.removeprefix("(").removesuffix(")")
+        copiedOrMovedFiles.append(r)
+        copiedOrMovedFilesCount = copiedOrMovedFilesCount + 1
+
 def find_created_files(res):
-    return
+    for row in res.execute("""SELECT temp_hashes.filepath FROM temp_hashes EXCEPT SELECT file_root_hashes.filepath FROM file_root_hashes WHERE temp_hashes.filehash NOT IN (SELECT file_root_hashes.filehash FROM file_root_hashes) ORDER BY temp_hashes.filepath"""):
+        r = str(row)
+        r = r.removeprefix("(").removesuffix(")")
+        createdFiles.append(r)
+        createdFilesCount = createdFilesCount + 1
+
+def display_verification_results():
+
+    if modifiedFilesCount == 0 and createdFilesCount == 0 and copiedOrMovedFilesCount == 0 and deletedFilesCount == 0:
+        display_string = "----------------------------VERIFICATION RESULTS----------------------------"
+        display_string += "\nNo files have been modified, deleted or copied/moved."
+        return display_string
+    else:
+        display_string = "----------------------------VERIFICATION RESULTS----------------------------"
+        display_string += "\nFILES MODIFIED: " + str(modifiedFilesCount)
+        display_string += "\n" + str(modifiedFiles)
+        display_string += "\n\nFILES DELETED: " + str(deletedFilesCount)
+        display_string += "\n" + str(deletedFiles)
+        display_string += "\n\nFILES COPIED/MOVED: " + str(modifiedFilesCount)
+        display_string += "\n" + str(copiedOrMovedFiles)
+        display_string += "\n\nFILES CREATED: " + str(createdFilesCount)
+        display_string += "\n" + str(createdFiles)
+        return display_string
+
+
 def hash_verification_process():
 
     conn = sqlite3.connect("root_hashes.db")
@@ -68,8 +98,8 @@ def hash_verification_process():
 
     find_deleted_files(res)
 
-    ###find_copied_or_moved_files(res)
+    find_copied_or_moved_files(res)
 
-    ###find_created_files(res)
+    find_created_files(res)
 
-    ###Format the results
+    return display_verification_results()
