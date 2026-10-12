@@ -22,6 +22,7 @@ def collect_store_file_hashes():
     conn.autocommit = True
     c = conn.cursor()
     res = c.execute("""CREATE TABLE IF NOT EXISTS file_root_hashes(filepath, hash)""")
+    res.execute("""DELETE FROM file_root_hashes""")
     data = []
     path = pathlib.Path("/")
     for cwd, subdirs, files in path.walk():
