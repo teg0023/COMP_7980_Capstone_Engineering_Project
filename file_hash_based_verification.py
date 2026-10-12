@@ -11,6 +11,9 @@ createdFilesCount = 0
 copiedOrMovedFiles = []
 copiedOrMovedFilesCount = 0
 
+SCOPED_FILE_EXTENSIONS = ["txt", "pdf", "png", "jpg", "jpeg", "doc", "docx", "pptx", "ppt", "xlsx",
+                          ]
+
 def find_modified_files(res):
 
     res.execute(
@@ -76,20 +79,22 @@ def hash_verification_process():
     path = pathlib.Path("/")
     for cwd, subdirs, files in path.walk():
         for file in files:
-            try:
-                if str(cwd.as_posix()) == '/':
-                    filepath = f"{cwd.as_posix()}{file}"
-                    filehash = file_hash_storage.hash_file(filepath)
-                    data.append((filepath, filehash))
-                else:
-                    filepath = f"{cwd.as_posix()}/{file}"
-                    filehash = file_hash_storage.hash_file(filepath)
-                    data.append((filepath, filehash))
-            except Exception:
-                if str(cwd.as_posix()) == '/':
-                    print(f"{cwd.as_posix()}{file} does not exist or cannot be opened")
-                else:
-                    print(f"{cwd.as_posix()}/{file} does not exist or cannot be opened")
+            f = file.split('.', maxsplit=1)
+            if len(f) > 1 and f[-1].lower() in SCOPED_FILE_EXTENSIONS:
+                try:
+                    if str(cwd.as_posix()) == '/':
+                        filepath = f"{cwd.as_posix()}{file}"
+                        filehash = file_hash_storage.hash_file(filepath)
+                        data.append((filepath, filehash))
+                    else:
+                        filepath = f"{cwd.as_posix()}/{file}"
+                        filehash = file_hash_storage.hash_file(filepath)
+                        data.append((filepath, filehash))
+                except Exception:
+                    if str(cwd.as_posix()) == '/':
+                        print(f"{cwd.as_posix()}{file} does not exist or cannot be opened")
+                    else:
+                        print(f"{cwd.as_posix()}/{file} does not exist or cannot be opened")
 
     for d in data:
         res.execute("""INSERT INTO temp_hashes VALUES(?, ?)""", d)
