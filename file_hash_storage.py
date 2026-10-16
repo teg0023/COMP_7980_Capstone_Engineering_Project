@@ -1,11 +1,17 @@
+# This project module contains functions for collecting root hashes of files and storing them in a database.
+
 import hashlib
 import pathlib
 import sqlite3
 
 SCOPED_FILE_EXTENSIONS = ["txt", "pdf", "png", "jpg", "jpeg", "doc", "docx", "pptx", "ppt", "xlsx",
-                          ]
+                          ] # Constant of file extensions to cover.
 
 def hash_file(filepath : str):
+#   This functions computes the SHA256 hash of the file given by filepath.
+#
+#   :param filepath: The path to the file
+#   :return: SHA 256 hash of the file, otherwise an empty string.
 
     try:
         with open(filepath, "rb") as file:
@@ -15,20 +21,23 @@ def hash_file(filepath : str):
     except OSError:
         print(f"{filepath} may not exist or is not readable")
         return ""
-
 def collect_store_file_hashes():
+#   Collects file hashes and then stores them in a database.
 
-    conn = sqlite3.connect("root_hashes.db")
+    conn = sqlite3.connect("program.db")
     conn.autocommit = True
     c = conn.cursor()
-    res = c.execute("""CREATE TABLE IF NOT EXISTS file_root_hashes(filepath, hash)""")
+    res = c.execute("""CREATE TABLE IF NOT EXISTS file_root_hashes(filepath, filehash)""")
     res.execute("""DELETE FROM file_root_hashes""")
     data = []
-    path = pathlib.Path("/")
+
+    # Scan the files recursively from the current working directory.
+    path = pathlib.Path(pathlib.Path("/").as_posix())
     for cwd, subdirs, files in path.walk():
         for file in files:
-            f = file.split('.', maxsplit=1)
+            f = file.rsplit('.', maxsplit=1)
             if len(f) > 1 and f[-1].lower() in SCOPED_FILE_EXTENSIONS:
+                # Collect the filepath and hash of the file.
                 try:
                     if str(cwd.as_posix()) == '/':
                         filepath = f"{cwd.as_posix()}{file}"
