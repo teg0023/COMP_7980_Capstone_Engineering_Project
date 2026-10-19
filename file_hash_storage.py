@@ -4,10 +4,13 @@ import hashlib
 import pathlib
 import sqlite3
 
-SCOPED_FILE_EXTENSIONS = ["txt", "pdf", "png", "jpg", "jpeg", "doc", "docx", "pptx", "ppt", "xlsx",
+__SCOPED_FILE_EXTENSIONS = ["txt", "pdf", "png", "jpg", "jpeg", "doc", "docx", "pptx", "ppt", "xlsx",
                           ] # Constant of file extensions to cover.
 
-def hash_file(filepath : str):
+__IGNORE = [pathlib.Path(f"{pathlib.Path.home()}\\AppData").as_posix().removeprefix("C:"), pathlib.Path("C:\\Windows").as_posix().removeprefix("C:"),
+          pathlib.Path("C:\\ProgramData").as_posix().removeprefix("C:"), pathlib.Path("C:\\Program Files").as_posix().removeprefix("C:"), pathlib.Path("C:\\msys64").as_posix().removeprefix("C:")]
+# Constant of filepaths to ignore.
+def __hash_file(filepath : str):
 #   This functions computes the SHA256 hash of the file given by filepath.
 #
 #   :param filepath: The path to the file
@@ -32,26 +35,28 @@ def collect_store_file_hashes():
     data = []
 
     # Scan the files recursively from the current working directory.
-    path = pathlib.Path(pathlib.Path("/").as_posix())
+    path = pathlib.Path("/")
     for cwd, subdirs, files in path.walk():
-        for file in files:
-            f = file.rsplit('.', maxsplit=1)
-            if len(f) > 1 and f[-1].lower() in SCOPED_FILE_EXTENSIONS:
-                # Collect the filepath and hash of the file.
-                try:
-                    if str(cwd.as_posix()) == '/':
-                        filepath = f"{cwd.as_posix()}{file}"
-                        filehash = hash_file(filepath)
-                        data.append((filepath, filehash))
-                    else:
-                        filepath = f"{cwd.as_posix()}/{file}"
-                        filehash = hash_file(filepath)
-                        data.append((filepath, filehash))
-                except Exception:
-                    if str(cwd.as_posix()) == '/':
-                        print(f"{cwd.as_posix()}{file} does not exist or cannot be opened")
-                    else:
-                        print(f"{cwd.as_posix()}/{file} does not exist or cannot be opened")
+        if (cwd.as_posix().startswith(__IGNORE[0]) or cwd.as_posix().startswith(__IGNORE[1]) or cwd.as_posix().startswith(__IGNORE[2])
+            or cwd.as_posix().startswith(__IGNORE[3]), cwd.as_posix().startswith(__IGNORE[4])) == False:
+            for file in files:
+                f = file.rsplit('.', maxsplit=1)
+                if len(f) > 1 and f[-1].lower() in __SCOPED_FILE_EXTENSIONS:
+                    # Collect the filepath and hash of the file.
+                    try:
+                        if str(cwd.as_posix()) == '/':
+                            filepath = f"{cwd.as_posix()}{file}"
+                            filehash = __hash_file(filepath)
+                            data.append((filepath, filehash))
+                        else:
+                            filepath = f"{cwd.as_posix()}/{file}"
+                            filehash = __hash_file(filepath)
+                            data.append((filepath, filehash))
+                    except Exception:
+                        if str(cwd.as_posix()) == '/':
+                            print(f"{cwd.as_posix()}{file} does not exist or cannot be opened")
+                        else:
+                            print(f"{cwd.as_posix()}/{file} does not exist or cannot be opened")
 
     for row in data:
         res.execute("""INSERT INTO file_root_hashes VALUES (?, ?)""", row)

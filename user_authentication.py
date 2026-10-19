@@ -7,7 +7,7 @@ import sqlite3
 import getpass
 
 
-def security_questions():
+def __security_questions():
     #   This function will ask the user to enter their answers
     #   to security questions.
 
@@ -32,7 +32,7 @@ def security_questions():
     res.close()
 
 
-def security_questions_answer_setup():
+def __security_questions_answer_setup():
     #   This function will ask the user to set up answers to security questions.
 
     QUESTIONS = ["What is your favorite color?", "What is your favorite food?",
@@ -83,7 +83,7 @@ def setup_credentials():
             break
         print("Your password should be at least 8 characters long")
 
-    security_questions_answer_setup()
+    __security_questions_answer_setup()
 
     c = (username, p)
 
@@ -127,10 +127,10 @@ def reset_password():
     while (True):
         print("Enter your username:")
         username = str(hashlib.sha256((base64.b64encode(input().encode()))).hexdigest())
-        if does_user_exist(username, res) > 0:
+        if __does_user_exist(username, res) > 0:
             break
         print("Invalid username. Try Again.")
-    security_questions()
+    __security_questions()
 
     while (True):
         p = getpass.getpass("Enter your new password:")
@@ -144,7 +144,7 @@ def reset_password():
     res.close()
 
 
-def does_user_exist(username, sqlite_cursor):
+def __does_user_exist(username, sqlite_cursor):
     #  This function will check if the username exists in the program.
 
     d = (username,)

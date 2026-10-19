@@ -15,10 +15,9 @@ _SCOPED_FILE_EXTENSIONS = ["txt", "pdf", "png", "jpg", "jpeg", "doc", "docx", "p
                           ] # Constant of file extensions to cover.
 
 _IGNORE = [pathlib.Path(f"{pathlib.Path.home()}\\AppData").as_posix().removeprefix("C:"), pathlib.Path("\\Windows").as_posix().removeprefix("C:"),
-          pathlib.Path("\\ProgramData").as_posix().removeprefix("C:"), pathlib.Path("\\Program Files").as_posix().removeprefix("C:")]
-        # Constant of filepaths to ignore.
+          pathlib.Path("\\ProgramData").as_posix().removeprefix("C:"), pathlib.Path("\\Program Files").as_posix().removeprefix("C:"), pathlib.Path("C:\\msys64").as_posix().removeprefix("C:")]
 
-_log_string = [] # List of log file activity as string.
+_log_string = []
 
 class FileActivityDetection:
 #   This class is used to set a current working directory of the filesystem to monitor,
@@ -69,7 +68,8 @@ class FileActivityHandler(FileSystemEventHandler):
 #       :param event: The file system event.
 
         if (event.src_path.replace('\\','/').startswith(_IGNORE[0]) or event.src_path.replace('\\','/').startswith(_IGNORE[1]) or
-                event.src_path.replace('\\','/').startswith(_IGNORE[2]) or event.src_path.replace('\\','/').startswith(_IGNORE[3])) == False:
+            event.src_path.replace('\\','/').startswith(_IGNORE[2]) or event.src_path.replace('\\','/').startswith(_IGNORE[3])
+            or event.src_path.replace('\\','/').startswith(_IGNORE[4])) == False:
             if event.is_directory:
                 return
             if event.event_type == 'created':

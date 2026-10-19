@@ -7,10 +7,13 @@ import file_hash_storage
 
 
 
-SCOPED_FILE_EXTENSIONS = ["txt", "pdf", "png", "jpg", "jpeg", "doc", "docx", "pptx", "ppt", "xlsx",
+__SCOPED_FILE_EXTENSIONS = ["txt", "pdf", "png", "jpg", "jpeg", "doc", "docx", "pptx", "ppt", "xlsx",
                           ] # Constant of file extensions to cover.
 
-def find_modified_files(res, modified_files, modified_files_count):
+__IGNORE = [pathlib.Path(f"{pathlib.Path.home()}\\AppData").as_posix().removeprefix("C:"), pathlib.Path("C:\\Windows").as_posix().removeprefix("C:"),
+          pathlib.Path("C:\\ProgramData").as_posix().removeprefix("C:"), pathlib.Path("C:\\Program Files").as_posix().removeprefix("C:"), pathlib.Path("C:\\msys64").as_posix().removeprefix("C:")]
+# Constant of filepaths to ignore.
+def __find_modified_files(res, modified_files, modified_files_count):
 #   Finds files that have been modified via sqlite query.
 #
 #   :param res: SQLite cursor object.
@@ -30,7 +33,7 @@ def find_modified_files(res, modified_files, modified_files_count):
             modified_files_count = modified_files_count + 1
             modified_files.append(r[0])
     return modified_files, modified_files_count
-def find_deleted_files(res, deleted_files, deleted_files_count):
+def __find_deleted_files(res, deleted_files, deleted_files_count):
 #   Finds files that have been deleted via sqlite query.
 #
 #   :param res: SQLite cursor object.
@@ -45,7 +48,7 @@ def find_deleted_files(res, deleted_files, deleted_files_count):
         deleted_files_count = deleted_files_count + 1
     return deleted_files, deleted_files_count
 
-def find_copied_or_moved_files(res, copied_or_moved_files, copied_or_moved_files_count):
+def __find_copied_or_moved_files(res, copied_or_moved_files, copied_or_moved_files_count):
 #   Finds files that have been copied/moved/created via sqlite query.
 #
 #   :param res: SQLite cursor object.
@@ -64,7 +67,7 @@ def find_copied_or_moved_files(res, copied_or_moved_files, copied_or_moved_files
         copied_or_moved_files_count = copied_or_moved_files_count + 1
     return copied_or_moved_files, copied_or_moved_files_count
 
-def display_verification_results(modified_files, modified_files_count, deleted_files, deleted_files_count, copied_or_moved_files, copied_or_moved_files_count):
+def __display_verification_results(modified_files, modified_files_count, deleted_files, deleted_files_count, copied_or_moved_files, copied_or_moved_files_count):
 #   Displays the results of hash-based verification of files.
 #
 #   :param modified_files: List of names of files modified
@@ -115,38 +118,40 @@ def hash_verification_process():
     data = []
 
     # Scan the files recursively from the current working directory.
-    path = pathlib.Path(pathlib.Path("/").as_posix())
+    path = pathlib.Path("/")
     for cwd, subdirs, files in path.walk():
-        for file in files:
-            f = file.rsplit('.', maxsplit=1)
-            if len(f) > 1 and f[-1].lower() in SCOPED_FILE_EXTENSIONS:
-                # Collect the filepath and hash of the file.
-                try:
-                    if str(cwd.as_posix()) == '/':
-                        filepath = f"{cwd.as_posix()}{file}"
-                        filehash = file_hash_storage.hash_file(filepath)
-                        data.append((filepath, filehash))
-                    else:
-                        filepath = f"{cwd.as_posix()}/{file}"
-                        filehash = file_hash_storage.hash_file(filepath)
-                        data.append((filepath, filehash))
-                except Exception:
-                    if str(cwd.as_posix()) == '/':
-                        print(f"{cwd.as_posix()}{file} does not exist or cannot be opened")
-                    else:
-                        print(f"{cwd.as_posix()}/{file} does not exist or cannot be opened")
+        if (cwd.as_posix().startswith(__IGNORE[0]) or cwd.as_posix().startswith(__IGNORE[1]) or cwd.as_posix().startswith(__IGNORE[2])
+            or cwd.as_posix().startswith(__IGNORE[3]), cwd.as_posix().startswith(__IGNORE[4])) == False:
+            for file in files:
+                f = file.rsplit('.', maxsplit=1)
+                if len(f) > 1 and f[-1].lower() in __SCOPED_FILE_EXTENSIONS:
+                    # Collect the filepath and hash of the file.
+                    try:
+                        if str(cwd.as_posix()) == '/':
+                            filepath = f"{cwd.as_posix()}{file}"
+                            filehash = file_hash_storage.__hash_file(filepath)
+                            data.append((filepath, filehash))
+                        else:
+                            filepath = f"{cwd.as_posix()}/{file}"
+                            filehash = file_hash_storage.__hash_file(filepath)
+                            data.append((filepath, filehash))
+                    except Exception:
+                        if str(cwd.as_posix()) == '/':
+                            print(f"{cwd.as_posix()}{file} does not exist or cannot be opened")
+                        else:
+                            print(f"{cwd.as_posix()}/{file} does not exist or cannot be opened")
 
     for d in data:
         res.execute("""INSERT INTO temp_hashes VALUES(?, ?)""", d)
 
     # Find modified files.
-    modifiedFiles, modifiedFilesCount = find_modified_files(res, modifiedFiles, modifiedFilesCount)
+    modifiedFiles, modifiedFilesCount = __find_modified_files(res, modifiedFiles, modifiedFilesCount)
 
     # Find deleted files.
-    deletedFiles, deletedFilesCount = find_deleted_files(res, deletedFiles, deletedFilesCount)
+    deletedFiles, deletedFilesCount = __find_deleted_files(res, deletedFiles, deletedFilesCount)
 
     # Find copied/moved/created files.
-    copiedOrMovedFiles, copiedOrMovedFilesCount = find_copied_or_moved_files(res, copiedOrMovedFiles, copiedOrMovedFilesCount)
+    copiedOrMovedFiles, copiedOrMovedFilesCount = __find_copied_or_moved_files(res, copiedOrMovedFiles, copiedOrMovedFilesCount)
 
     res.close()
-    return display_verification_results(modifiedFiles, modifiedFilesCount, deletedFiles, deletedFilesCount, copiedOrMovedFiles, copiedOrMovedFilesCount)
+    return __display_verification_results(modifiedFiles, modifiedFilesCount, deletedFiles, deletedFilesCount, copiedOrMovedFiles, copiedOrMovedFilesCount)
