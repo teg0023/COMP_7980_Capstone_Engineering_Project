@@ -45,6 +45,7 @@ def __security_questions_answer_setup():
     res = c.execute("""CREATE TABLE IF NOT EXISTS s_qa(a)""")
 
     previousAnswer: list[str] = []
+    data = []
     for question in QUESTIONS:
         print(question)
         while (True):
@@ -54,10 +55,11 @@ def __security_questions_answer_setup():
                     or len(answer) != 1):  # Check for invalid input.
                 ans = str(hashlib.sha256((base64.b64encode(answer.encode()))).hexdigest())
                 previousAnswer.append(ans)
-                d = (ans,)
-                res.execute("""INSERT INTO s_qa VALUES(?)""", d)
+                data.append((ans,))
                 break
             print("Answer should be valid.")
+    for d in data:
+        res.execute("""INSERT INTO s_qa VALUES(?)""", d)
     res.close()
 
 
