@@ -36,6 +36,7 @@ def collect_store_file_hashes():
 
     # Scan the files recursively from the current working directory.
     path = pathlib.Path("/")
+    print("Scanning files ...")
     for cwd, subdirs, files in path.walk():
         if (cwd.as_posix().startswith(__IGNORE[0]) or cwd.as_posix().startswith(__IGNORE[1]) or cwd.as_posix().startswith(__IGNORE[2])
             or cwd.as_posix().startswith(__IGNORE[3]), cwd.as_posix().startswith(__IGNORE[4])) == False:
@@ -61,3 +62,4 @@ def collect_store_file_hashes():
     for row in data:
         res.execute("""INSERT INTO file_root_hashes VALUES (?, ?)""", row)
     res.close()
+    print("Scan complete.")

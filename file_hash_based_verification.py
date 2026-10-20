@@ -119,6 +119,7 @@ def hash_verification_process():
 
     # Scan the files recursively from the current working directory.
     path = pathlib.Path("/")
+    print("Verifying files ...")
     for cwd, subdirs, files in path.walk():
         if (cwd.as_posix().startswith(__IGNORE[0]) or cwd.as_posix().startswith(__IGNORE[1]) or cwd.as_posix().startswith(__IGNORE[2])
             or cwd.as_posix().startswith(__IGNORE[3]), cwd.as_posix().startswith(__IGNORE[4])) == False:
