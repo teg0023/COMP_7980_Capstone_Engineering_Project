@@ -155,4 +155,5 @@ def hash_verification_process():
     copiedOrMovedFiles, copiedOrMovedFilesCount = __find_copied_or_moved_files(res, copiedOrMovedFiles, copiedOrMovedFilesCount)
 
     res.close()
+    print("Complete")
     return __display_verification_results(modifiedFiles, modifiedFilesCount, deletedFiles, deletedFilesCount, copiedOrMovedFiles, copiedOrMovedFilesCount)
