@@ -73,7 +73,7 @@ def setup_credentials():
     res.execute("""SELECT * FROM c_hashes""")
     if len(res.fetchall()) > 0:
         print("An account exists since the program only holds one account")
-        return
+        return -1
 
     print("Enter your username:")
     username = str(hashlib.sha256((base64.b64encode(input().encode()))).hexdigest())
@@ -91,7 +91,7 @@ def setup_credentials():
 
     res.execute("""INSERT INTO c_hashes VALUES(?, ?)""", c)
     res.close()
-    return
+    return 0
 
 
 def login():
@@ -115,7 +115,7 @@ def login():
         print("Invalid credentials. Please try again.")
     res.close()
 
-    return
+    return 0
 
 
 def reset_password():

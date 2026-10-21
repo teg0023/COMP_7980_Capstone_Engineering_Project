@@ -42,6 +42,18 @@ class FileActivityDetection:
             self.write_log_file()
         self.observer.join()
 
+    def run_2(self):
+
+        handler = FileActivityHandler()
+        self.observer.schedule(handler, self.current_directory, recursive=True)
+        self.observer.start()
+
+    def stop_2(self):
+
+        self.observer.stop()
+        self.write_log_file()
+        self.observer.join()
+
     def write_log_file(self):
         # This method writes logged file activity to a file.
 
