@@ -39,7 +39,7 @@ def collect_store_file_hashes():
     print("Scanning files ...")
     for cwd, subdirs, files in path.walk():
         if (cwd.as_posix().startswith(__IGNORE[0]) or cwd.as_posix().startswith(__IGNORE[1]) or cwd.as_posix().startswith(__IGNORE[2])
-            or cwd.as_posix().startswith(__IGNORE[3]), cwd.as_posix().startswith(__IGNORE[4])) == False:
+            or cwd.as_posix().startswith(__IGNORE[3]) or cwd.as_posix().startswith(__IGNORE[4])) == False:
             for file in files:
                 f = file.rsplit('.', maxsplit=1)
                 if len(f) > 1 and f[-1].lower() in __SCOPED_FILE_EXTENSIONS:
