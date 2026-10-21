@@ -79,16 +79,11 @@ def __display_verification_results(modified_files, modified_files_count, deleted
 #   :return: The string of the verification results.
 
     if modified_files_count == 0 and copied_or_moved_files_count == 0 and deleted_files_count == 0:
-        display_string = "----------------------------VERIFICATION RESULTS----------------------------"
+        display_string = "\t\tVERIFICATION RESULTS"
         display_string += "\nNo files have been modified, deleted or copied/moved."
-        display_string += "\n----------------------------------------------------------------------------"
-        display_string += "\n----------------------------------------------------------------------------"
-        display_string += "\n----------------------------------------------------------------------------"
-        display_string += "\n----------------------------------------------------------------------------"
-        display_string += "\n----------------------------------------------------------------------------"
         return display_string
     else:
-        display_string = "----------------------------VERIFICATION RESULTS----------------------------"
+        display_string = "\t\tVERIFICATION RESULTS"
         display_string += "\nFILES MODIFIED: " + str(modified_files_count)
         display_string += "\n" + str(modified_files)
         display_string += "\n\nFILES DELETED: " + str(deleted_files_count)
