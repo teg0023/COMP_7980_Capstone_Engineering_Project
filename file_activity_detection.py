@@ -15,9 +15,24 @@ _SCOPED_FILE_EXTENSIONS = ["txt", "pdf", "png", "jpg", "jpeg", "doc", "docx", "p
                           ] # Constant of file extensions to cover.
 
 _IGNORE = [pathlib.Path(f"{pathlib.Path.home()}\\AppData").as_posix().removeprefix("C:"), pathlib.Path("\\Windows").as_posix().removeprefix("C:"),
-          pathlib.Path("\\ProgramData").as_posix().removeprefix("C:"), pathlib.Path("\\Program Files").as_posix().removeprefix("C:"), pathlib.Path("C:\\msys64").as_posix().removeprefix("C:")]
+          pathlib.Path("\\ProgramData").as_posix().removeprefix("C:"), pathlib.Path("\\Program Files").as_posix().removeprefix("C:"),
+           pathlib.Path("C:\\msys64").as_posix().removeprefix("C:"), pathlib.Path.cwd().as_posix().removeprefix("C:")]
 
-_log_string = []
+_log_string = ""
+
+def write_log_file():
+    # This method writes logged file activity to a file.
+
+    if pathlib.Path("log.txt").exists():
+        pathlib.Path("log.txt").chmod(0o666)
+        with open("log.txt", "a") as log_file:
+            log_file.write(_log_string)
+            pathlib.Path("log.txt").chmod(0o444)
+    else:
+        pathlib.Path("log.txt").touch()
+        with open("log.txt", "a") as log_file:
+            log_file.write(_log_string)
+        pathlib.Path("log.txt").chmod(0o444)
 
 class FileActivityDetection:
 #   This class is used to set a current working directory of the filesystem to monitor,
@@ -39,7 +54,6 @@ class FileActivityDetection:
                 time.sleep(5)
         except KeyboardInterrupt:
             self.observer.stop()
-            self.write_log_file()
         self.observer.join()
 
     def run_2(self):
@@ -51,23 +65,7 @@ class FileActivityDetection:
     def stop_2(self):
 
         self.observer.stop()
-        self.write_log_file()
         self.observer.join()
-
-    def write_log_file(self):
-        # This method writes logged file activity to a file.
-
-        if pathlib.Path("log.txt").exists():
-            pathlib.Path("log.txt").chmod(0o666)
-            with open("log.txt", "a") as log_file:
-                log_file.write("".join(_log_string))
-                pathlib.Path("log.txt").chmod(0o444)
-        else:
-            pathlib.Path("log.txt").touch()
-            with open("log.txt", "a") as log_file:
-                log_file.write("".join(_log_string))
-            pathlib.Path("log.txt").chmod(0o444)
-
 
 class FileActivityHandler(FileSystemEventHandler):
 #   This class is used to detect file activity based on file system events.
@@ -81,7 +79,7 @@ class FileActivityHandler(FileSystemEventHandler):
 
         if (event.src_path.replace('\\','/').startswith(_IGNORE[0]) or event.src_path.replace('\\','/').startswith(_IGNORE[1]) or
             event.src_path.replace('\\','/').startswith(_IGNORE[2]) or event.src_path.replace('\\','/').startswith(_IGNORE[3])
-            or event.src_path.replace('\\','/').startswith(_IGNORE[4])) == False:
+            or event.src_path.replace('\\','/').startswith(_IGNORE[4]) or event.src_path.replace('\\','/').startswith(_IGNORE[5])) == False:
             if event.is_directory:
                 return
             if event.event_type == 'created':
@@ -89,16 +87,19 @@ class FileActivityHandler(FileSystemEventHandler):
                 f = str(event.src_path).rsplit('.', maxsplit=1)
                 if len(f) > 1 and f[-1].lower() in _SCOPED_FILE_EXTENSIONS:
                     print(f"File Created - {event.src_path.replace('\\', '/')} - {timestamp}")
-                    _log_string.append(f"File Created - {event.src_path.replace('\\', '/')} - {timestamp}\n")
+                    _log_string = f"File Created - {event.src_path.replace('\\', '/')} - {timestamp}\n"
+                    write_log_file()
             elif event.event_type == 'modified':
                 timestamp = time.strftime("%H:%M:%S %d/%m/%Y", time.localtime())
                 f = str(event.src_path).rsplit('.', maxsplit=1)
                 if len(f) > 1 and f[-1].lower() in _SCOPED_FILE_EXTENSIONS:
                     print(f"FILE MODIFIED - {event.src_path.replace('\\', '/')} - {timestamp}")
-                    _log_string.append(f"FILE MODIFIED - {event.src_path.replace('\\', '/')} - {timestamp}\n")
+                    _log_string = f"FILE MODIFIED - {event.src_path.replace('\\', '/')} - {timestamp}\n"
+                    write_log_file()
             elif event.event_type == 'deleted':
                 timestamp = time.strftime("%H:%M:%S %d/%m/%Y", time.localtime())
                 f = str(event.src_path).rsplit('.', maxsplit=1)
                 if len(f) > 1 and f[-1].lower() in _SCOPED_FILE_EXTENSIONS:
                     print(f"FILE DELETED - {event.src_path.replace('\\', '/')} - {timestamp}")
-                    _log_string.append(f"FILE DELETED - {event.src_path.replace('\\', '/')} - {timestamp}\n")
+                    _log_string = f"FILE DELETED - {event.src_path.replace('\\', '/')} - {timestamp}\n"
+                    write_log_file()

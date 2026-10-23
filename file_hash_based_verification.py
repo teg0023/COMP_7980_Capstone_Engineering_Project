@@ -11,7 +11,8 @@ __SCOPED_FILE_EXTENSIONS = ["txt", "pdf", "png", "jpg", "jpeg", "doc", "docx", "
                           ] # Constant of file extensions to cover.
 
 __IGNORE = [pathlib.Path(f"{pathlib.Path.home()}\\AppData").as_posix().removeprefix("C:"), pathlib.Path("C:\\Windows").as_posix().removeprefix("C:"),
-          pathlib.Path("C:\\ProgramData").as_posix().removeprefix("C:"), pathlib.Path("C:\\Program Files").as_posix().removeprefix("C:"), pathlib.Path("C:\\msys64").as_posix().removeprefix("C:")]
+          pathlib.Path("C:\\ProgramData").as_posix().removeprefix("C:"), pathlib.Path("C:\\Program Files").as_posix().removeprefix("C:"),
+            pathlib.Path("C:\\msys64").as_posix().removeprefix("C:"), pathlib.Path.cwd().as_posix().removeprefix("C:")]
 # Constant of filepaths to ignore.
 def __find_modified_files(res, modified_files, modified_files_count):
 #   Finds files that have been modified via sqlite query.
@@ -117,7 +118,7 @@ def hash_verification_process():
     print("Verifying files ...")
     for cwd, subdirs, files in path.walk():
         if (cwd.as_posix().startswith(__IGNORE[0]) or cwd.as_posix().startswith(__IGNORE[1]) or cwd.as_posix().startswith(__IGNORE[2])
-            or cwd.as_posix().startswith(__IGNORE[3]) or cwd.as_posix().startswith(__IGNORE[4])) == False:
+            or cwd.as_posix().startswith(__IGNORE[3]) or cwd.as_posix().startswith(__IGNORE[4]) or cwd.as_posix().startswith(__IGNORE[5])) == False:
             for file in files:
                 f = file.rsplit('.', maxsplit=1)
                 if len(f) > 1 and f[-1].lower() in __SCOPED_FILE_EXTENSIONS:
