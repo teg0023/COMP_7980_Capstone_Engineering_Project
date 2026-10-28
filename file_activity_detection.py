@@ -80,21 +80,21 @@ class FileActivityHandler(FileSystemEventHandler):
             if event.is_directory:
                 return
             if event.event_type == 'created':
-                timestamp = time.strftime("%H:%M:%S %d/%m/%Y", time.localtime())
+                timestamp = time.strftime("%H:%M:%S %m/%d/%Y", time.localtime())
                 f = str(event.src_path).rsplit('.', maxsplit=1)
                 if len(f) > 1 and f[-1].lower() in _SCOPED_FILE_EXTENSIONS:
                     print(f"File Created - {event.src_path.replace('\\', '/')} - {timestamp}")
                     _log_string = f"File Created - {event.src_path.replace('\\', '/')} - {timestamp}\n"
                     _write_log_file(_log_string)
             elif event.event_type == 'modified':
-                timestamp = time.strftime("%H:%M:%S %d/%m/%Y", time.localtime())
+                timestamp = time.strftime("%H:%M:%S %m/%d/%Y", time.localtime())
                 f = str(event.src_path).rsplit('.', maxsplit=1)
                 if len(f) > 1 and f[-1].lower() in _SCOPED_FILE_EXTENSIONS:
                     print(f"FILE MODIFIED - {event.src_path.replace('\\', '/')} - {timestamp}")
                     _log_string = f"FILE MODIFIED - {event.src_path.replace('\\', '/')} - {timestamp}\n"
                     _write_log_file(_log_string)
             elif event.event_type == 'deleted':
-                timestamp = time.strftime("%H:%M:%S %d/%m/%Y", time.localtime())
+                timestamp = time.strftime("%H:%M:%S %m/%d/%Y", time.localtime())
                 f = str(event.src_path).rsplit('.', maxsplit=1)
                 if len(f) > 1 and f[-1].lower() in _SCOPED_FILE_EXTENSIONS:
                     print(f"FILE DELETED - {event.src_path.replace('\\', '/')} - {timestamp}")
