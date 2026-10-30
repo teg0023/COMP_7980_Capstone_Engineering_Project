@@ -14,8 +14,11 @@ in the filesystem. This would contain the following modules:
         Detecting suspicious critical file activity.
         Recording critical file activity such as accessing, modifying, and deleting files.
 
-This simple program only handles "txt", "pdf", "png", "jpg", "jpeg", "doc", "docx", "pptx", "ppt", and "xlsx" files especially
-files familiar to users rather than to the system.
+This simple program only handles the following types of files (via their extensions):
+
+    "txt", "pdf", "png", "jpg", "jpeg", "gif", "tif", "bmp", "avi", "wav", "mp4", "mov", "mp3",
+    "asf", "mid", "wma", "wmv", "aif", "doc", "docx", "pptx", "ppt", "xlsx", "java", "c", "cpp",
+    "py", "csv", "exe", "zip", "gz", "7z", "html", "css", "php", "js", "md", "yml", "cs".
 
 Make sure Python is installed in the system.
 To activate the virtual environment in Windows, type this command:
