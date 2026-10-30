@@ -52,7 +52,7 @@ def __security_questions_answer_setup():
             answer = input()
             if ((answer != "") or (answer != "N/A".lower()) or (answer.lower() != "None".lower())
                     or (answer not in previousAnswer) or (answer.lower() != "NULL".lower())
-                    or len(answer) != 1):  # Check for invalid input.
+                    or len(answer) != 1 or answer.isspace() == False):  # Check for invalid input.
                 ans = str(hashlib.sha256((base64.b64encode(answer.encode()))).hexdigest())
                 previousAnswer.append(ans)
                 data.append((ans,))
@@ -76,11 +76,11 @@ def setup_credentials():
         return -1
 
     print("Enter your username:")
-    username = str(hashlib.sha256((base64.b64encode(input().encode()))).hexdigest())
+    username = str(hashlib.sha256((base64.b64encode(input().strip().encode()))).hexdigest())
 
     while (True):
-        p = getpass.getpass("Enter your password:")
-        if (len(p) >= 8):
+        p = getpass.getpass("Enter your password:").strip()
+        if (len(p) >= 8 and p.isspace() == False and p.isdecimal() == False and p.isalpha() == False):
             p = str(hashlib.sha256((base64.b64encode(p.encode()))).hexdigest())
             break
         print("Your password should be at least 8 characters long")
@@ -135,8 +135,8 @@ def reset_password():
     __security_questions()
 
     while (True):
-        p = getpass.getpass("Enter your new password:")
-        if (len(p) >= 8):
+        p = getpass.getpass("Enter your password:").strip()
+        if (len(p) >= 8 and p.isspace() == False and p.isdecimal() == False and p.isalpha() == False):
             p = str(hashlib.sha256((base64.b64encode(p.encode()))).hexdigest())
             break
         print("Your password should be at least 8 characters long")
