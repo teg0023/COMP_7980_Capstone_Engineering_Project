@@ -22,7 +22,7 @@ def __security_questions():
     for q in QUESTIONS:
         print(q)
         while (True):
-            answer = str(hashlib.sha256((base64.b64encode(input().encode()))).hexdigest())
+            answer = str(hashlib.sha256((base64.b64encode(input().strip().encode()))).hexdigest())
             sql = """SELECT * FROM s_qa WHERE a = ?"""
             d = (answer,)
             res.execute(sql, d)
@@ -49,7 +49,7 @@ def __security_questions_answer_setup():
     for question in QUESTIONS:
         print(question)
         while (True):
-            answer = input()
+            answer = input().strip()
             if ((answer != "") or (answer != "N/A".lower()) or (answer.lower() != "None".lower())
                     or (answer not in previousAnswer) or (answer.lower() != "NULL".lower())
                     or len(answer) != 1 or answer.isspace() == False):  # Check for invalid input.
@@ -104,8 +104,8 @@ def login():
 
     while (True):
         print("Enter your username:")
-        username = str(hashlib.sha256((base64.b64encode(input().encode()))).hexdigest())
-        p = str(hashlib.sha256((base64.b64encode(getpass.getpass("Enter your password:").encode()))).hexdigest())
+        username = str(hashlib.sha256((base64.b64encode(input().strip().encode()))).hexdigest())
+        p = str(hashlib.sha256((base64.b64encode(getpass.getpass("Enter your password:").strip().encode()))).hexdigest())
 
         sql = """SELECT * FROM c_hashes WHERE u = ? AND p = ?"""
         c = (username, p)
@@ -128,7 +128,7 @@ def reset_password():
 
     while (True):
         print("Enter your username:")
-        username = str(hashlib.sha256((base64.b64encode(input().encode()))).hexdigest())
+        username = str(hashlib.sha256((base64.b64encode(input().strip().encode()))).hexdigest())
         if __does_user_exist(username, res) > 0:
             break
         print("Invalid username. Try Again.")
