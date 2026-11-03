@@ -122,9 +122,10 @@ class FileActivityHandler(FileSystemEventHandler):
                             log_string = f"FILE DELETED - {event.src_path.replace('\\', '/')} - {timestamp}\n"
                             _write_log_file(log_string)
             else:
-                print(f"SUSPICIOUS ACTIVITY DETECTED: Access to another user's directory and files!")
+                suspicious_timestamp = time.strftime("%H:%M:%S %d/%m/%Y", time.localtime())
+                print(f"SUSPICIOUS ACTIVITY DETECTED: Access to another user's directory and files! - {suspicious_timestamp}")
                 print(f"\tUSER DIRECTORY ACCESSED: {event.src_path.replace('\\','/').split('/', maxsplit=3)[1]}/{event.src_path.replace('\\','/').split('/', maxsplit=3)[2]}")
-                suspiciousString = f"SUSPICIOUS ACTIVITY DETECTED: Access to another user's directory and files!\n"
+                suspiciousString = f"SUSPICIOUS ACTIVITY DETECTED: Access to another user's directory and files! - {suspicious_timestamp}\n"
                 suspiciousString += f"\tUSER DIRECTORY ACCESSED: {event.src_path.replace('\\','/').split('/', maxsplit=3)[1]}/{event.src_path.replace('\\','/').split('/', maxsplit=3)[2]}\n"
                 _write_log_file(suspiciousString)
                 if event.src_path.replace('\\','/').split('/', maxsplit=4)[3] == "AppData":
