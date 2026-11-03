@@ -92,9 +92,8 @@ class FileActivityHandler(FileSystemEventHandler):
             if event.is_directory:
                 return
             if (event.src_path.replace('\\','/').startswith(pathlib.Path(f"{pathlib.Path.home().parent}\\Public").as_posix().removeprefix("C:"))
-                or event.src_path.replace('\\','/').startswith(pathlib.Path(f"{pathlib.Path.home().parent}\\Defaults").as_posix().removeprefix("C:"))
-                or event.src_path.replace('\\','/').startswith(pathlib.Path(f"{pathlib.Path.home().parent}\\All Users").as_posix().removeprefix("C:"))
-                or event.src_path.replace('\\','/').startswith(pathlib.Path(f"{pathlib.Path.home()}").as_posix().removeprefix("C:"))) == True:
+                or event.src_path.replace('\\','/').startswith(pathlib.Path(f"{pathlib.Path.home().parent}\\Default").as_posix().removeprefix("C:"))
+                or event.src_path.replace('\\','/').startswith(pathlib.Path.home().as_posix().removeprefix("C:"))) == True:
 
                 if event.src_path.replace('\\','/').split('/', maxsplit=4)[3] == "AppData":
                     return
@@ -125,7 +124,9 @@ class FileActivityHandler(FileSystemEventHandler):
             else:
                 print(f"SUSPICIOUS ACTIVITY DETECTED: Access to another user's directory and files!")
                 print(f"\tUSER DIRECTORY ACCESSED: {event.src_path.replace('\\','/').split('/', maxsplit=3)[1]}/{event.src_path.replace('\\','/').split('/', maxsplit=3)[2]}")
-
+                suspiciousString = f"SUSPICIOUS ACTIVITY DETECTED: Access to another user's directory and files!\n"
+                suspiciousString += f"\tUSER DIRECTORY ACCESSED: {event.src_path.replace('\\','/').split('/', maxsplit=3)[1]}/{event.src_path.replace('\\','/').split('/', maxsplit=3)[2]}\n"
+                _write_log_file(suspiciousString)
                 if event.src_path.replace('\\','/').split('/', maxsplit=4)[3] == "AppData":
                     return
                 else:
