@@ -121,6 +121,17 @@ def hash_verification_process():
     for cwd, subdirs, files in path.walk():
         if (cwd.as_posix().startswith(__IGNORE[0]) or cwd.as_posix().startswith(__IGNORE[1]) or cwd.as_posix().startswith(__IGNORE[2])
             or cwd.as_posix().startswith(__IGNORE[3]) or cwd.as_posix().startswith(__IGNORE[4]) or cwd.as_posix().startswith(__IGNORE[5])) == False:
+
+            if cwd.parent.as_posix().removeprefix("C:").startswith(
+                    pathlib.Path.home().parent.as_posix().removeprefix("C:")):
+                if (cwd.as_posix().removeprefix("C:").startswith(
+                        pathlib.Path(f"{pathlib.Path.home().parent}\\Default").as_posix().removeprefix("C:")) or
+                    cwd.as_posix().removeprefix("C:").startswith(
+                        pathlib.Path(f"{pathlib.Path.home().parent}\\Public").as_posix().removeprefix("C:")) or
+                    cwd.as_posix().removeprefix("C:").startswith(
+                        pathlib.Path.home().as_posix().removeprefix("C:"))) == False:
+                    continue
+
             for file in files:
                 f = file.rsplit('.', maxsplit=1)
                 if len(f) > 1 and f[-1].lower() in __SCOPED_FILE_EXTENSIONS:
