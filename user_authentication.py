@@ -75,12 +75,17 @@ def setup_credentials():
         print("An account exists since the program only holds one account")
         return -1
 
-    print("Enter your username:")
-    username = str(hashlib.sha256((base64.b64encode(input().strip().encode()))).hexdigest())
+    while (True):
+        print("Enter your username:")
+        username = input().strip()
+        if (len(username) >= 1 and username.isalnum()):
+            username = str(hashlib.sha256((base64.b64encode(username.encode()))).hexdigest())
+            break
+        print("Invalid username. Try again.")
 
     while (True):
         p = getpass.getpass("Enter your password:").strip()
-        if (len(p) >= 8 and p.isspace() == False and p.isdecimal() == False and p.isalpha() == False):
+        if (len(p) >= 8 and p.isspace() == False and p.isdecimal() == False and p.isalpha() == False and " " not in p):
             p = str(hashlib.sha256((base64.b64encode(p.encode()))).hexdigest())
             break
         print("Your password should be at least 8 characters long")
@@ -136,7 +141,7 @@ def reset_password():
 
     while (True):
         p = getpass.getpass("Enter your password:").strip()
-        if (len(p) >= 8 and p.isspace() == False and p.isdecimal() == False and p.isalpha() == False):
+        if (len(p) >= 8 and p.isspace() == False and p.isdecimal() == False and p.isalpha() == False and " " not in p):
             p = str(hashlib.sha256((base64.b64encode(p.encode()))).hexdigest())
             break
         print("Your password should be at least 8 characters long")
