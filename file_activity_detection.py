@@ -2,15 +2,20 @@
 # a Python library for detecting file activity, in which can be installed in a virtual environment by using
 # this command : pip install watchdog.
 #
+# The python library plyer is also used to generate a notification of suspicious activity, which can be installed using
+# this command: pip install plyer.
+#
 # References:
 #   - https://www.geeksforgeeks.org/python/create-a-watchdog-in-python-to-look-for-filesystem-changes/
 #   - https://pypi.org/project/watchdog/
+#   - https://pypi.org/project/plyer/
 
 import pathlib
 import time
 from watchdog.observers import Observer
 from watchdog.events import FileSystemEventHandler
 import shutil
+from plyer import notification
 
 _SCOPED_FILE_EXTENSIONS = ["txt", "pdf", "png", "jpg", "jpeg", "gif", "tif", "bmp", "avi", "wav", "mp4", "mov", "mp3",
                            "asf", "mid", "wma", "wmv", "aif", "doc", "docx", "pptx", "ppt", "xlsx", "java", "c", "cpp",
@@ -114,6 +119,7 @@ class FileActivityHandler(FileSystemEventHandler):
                 suspicious_string = f"SUSPICIOUS ACTIVITY DETECTED: Access to another user's directory and files! - {suspicious_timestamp}\n"
                 suspicious_string += f"\tUSER DIRECTORY ACCESSED: {event.src_path.replace('\\', '/').split('/', maxsplit=3)[1]}/{event.src_path.replace('\\', '/').split('/', maxsplit=3)[2]}\n"
                 _write_log_file(suspicious_string)
+                notification.notify(title="SUSPICIOUS ACTIVITY ALERT", message=suspicious_string, timeout=10)
 
                 if "AppData" in event.src_path.replace('\\', '/'):
                     return
