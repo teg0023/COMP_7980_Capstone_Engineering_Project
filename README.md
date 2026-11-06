@@ -1,4 +1,4 @@
-This is project consists of a program that verify and detect whether files are modified
+This project consists of a program that verify and monitor whether files are modified
 in the filesystem. This would contain the following modules:
 
     File Hash Storage System
@@ -11,8 +11,8 @@ in the filesystem. This would contain the following modules:
         Using this system would require credentials to authenticate users authorized to use it.
 
     File Activity Detection
-        Detecting suspicious critical file activity.
-        Recording critical file activity such as accessing, modifying, and deleting files.
+        Detecting suspicious file activity.
+        Recording file activity such as accessing, modifying, and deleting files.
 
 This simple program only handles the following types of files (via their extensions):
 
@@ -25,17 +25,23 @@ To activate the virtual environment in Windows, type this command:
 
     path\to\venv\Scripts\activate
 
-Type this command to make sure the watchdog package is install in the virtual environment.
+To deactivate, type this command:
+
+    path\to\venv\Scripts\deactivate
+
+Type the following commands to make sure the watchdog and plyer packages is install in the virtual environment.
 
     pip install watchdog
+    pip install plyer
 
-Watchdog is a python library that consist of file system monitoring.
+Watchdog is a python library that consist of file system monitoring, while plyer is a python library for
+generating notifications.
+
 References: 
     - https://www.geeksforgeeks.org/python/create-a-watchdog-in-python-to-look-for-filesystem-changes/
     - https://pypi.org/project/watchdog/
+    - https://pypi.org/project/plyer/
 
 Type this command to execute the main program
 
     python path\to\main.py
-
-Development in progress . . .
