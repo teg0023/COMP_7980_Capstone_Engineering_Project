@@ -23,7 +23,8 @@ _SCOPED_FILE_EXTENSIONS = ["txt", "pdf", "png", "jpg", "jpeg", "gif", "tif", "bm
                            ] # Constant of file extensions to cover.
 
 _IGNORE = [pathlib.Path("\\Windows").as_posix().removeprefix("C:"), pathlib.Path("\\ProgramData").as_posix().removeprefix("C:"),
-           pathlib.Path("\\Program Files").as_posix().removeprefix("C:"), pathlib.Path("C:\\msys64").as_posix().removeprefix("C:")]
+           pathlib.Path("\\Program Files").as_posix().removeprefix("C:"), pathlib.Path("C:\\msys64").as_posix().removeprefix("C:"),
+           pathlib.Path().cwd().as_posix().removeprefix("C:")]
 
 __log_string = ""
 
@@ -77,14 +78,15 @@ class FileActivityHandler(FileSystemEventHandler):
     #       :param event: The file system event.
 
         if (event.src_path.replace('\\','/').startswith(_IGNORE[0]) or event.src_path.replace('\\','/').startswith(_IGNORE[1]) or
-            event.src_path.replace('\\','/').startswith(_IGNORE[2]) or event.src_path.replace('\\','/').startswith(_IGNORE[3])) == False:
+            event.src_path.replace('\\','/').startswith(_IGNORE[2]) or event.src_path.replace('\\','/').startswith(_IGNORE[3]) or
+            event.src_path.replace('\\','/').startswith(_IGNORE[4])) == False:
 
             if event.is_directory:
                 return
             if (event.src_path.replace('\\','/').startswith(pathlib.Path.home().parent.as_posix().removeprefix("C:"))
-                and (event.src_path.replace('\\','/').startswith(pathlib.Path(f"{pathlib.Path.home().parent}\\Public").as_posix().removeprefix("C:"))
+                and (event.src_path.replace('\\','/').startswith(pathlib.Path(f"{pathlib.Path.home().parent}\\Public\\").as_posix().removeprefix("C:"))
                 or event.src_path.replace('\\','/').startswith(pathlib.Path(f"{pathlib.Path.home().parent}\\Default").as_posix().removeprefix("C:"))
-                or event.src_path.replace('\\','/').startswith(pathlib.Path.home().as_posix().removeprefix("C:"))) == True):
+                or event.src_path.replace('\\','/').startswith(f"{pathlib.Path.home().as_posix().removeprefix("C:")}/")) == True):
                 if "AppData" in event.src_path.replace('\\', '/'):
                     return
                 else:
@@ -113,6 +115,10 @@ class FileActivityHandler(FileSystemEventHandler):
                             _write_log_file(log_string)
             elif (event.src_path.replace('\\','/').startswith(pathlib.Path.home().parent.as_posix().removeprefix("C:")) and
                   event.src_path.replace('\\', '/').count("/") > 2):
+
+                if "AppData" in event.src_path.replace('\\', '/'):
+                    return
+
                 suspicious_timestamp = time.strftime("%H:%M:%S %d/%m/%Y", time.localtime())
                 print(f"SUSPICIOUS ACTIVITY DETECTED: Access to another user's directory and files! - {suspicious_timestamp}")
                 print(f"\tUSER DIRECTORY ACCESSED: {event.src_path.replace('\\', '/').split('/', maxsplit=3)[1]}/{event.src_path.replace('\\', '/').split('/', maxsplit=3)[2]}")
@@ -121,32 +127,29 @@ class FileActivityHandler(FileSystemEventHandler):
                 _write_log_file(suspicious_string)
                 notification.notify(title="SUSPICIOUS ACTIVITY ALERT", message=suspicious_string, timeout=10)
 
-                if "AppData" in event.src_path.replace('\\', '/'):
-                    return
-                else:
-                    if event.event_type == 'created':
-                        timestamp = time.strftime("%H:%M:%S %d/%m/%Y", time.localtime())
-                        f = str(event.src_path).rsplit('.', maxsplit=1)
-                        if len(f) > 1 and f[-1].lower() in _SCOPED_FILE_EXTENSIONS:
-                            print(f"File Created - {event.src_path.replace('\\', '/')} - {timestamp}")
-                            log_string = f"File Created - {event.src_path.replace('\\', '/')} - {timestamp}\n"
-                            _write_log_file(log_string)
+                if event.event_type == 'created':
+                    timestamp = time.strftime("%H:%M:%S %d/%m/%Y", time.localtime())
+                    f = str(event.src_path).rsplit('.', maxsplit=1)
+                    if len(f) > 1 and f[-1].lower() in _SCOPED_FILE_EXTENSIONS:
+                        print(f"File Created - {event.src_path.replace('\\', '/')} - {timestamp}")
+                        log_string = f"File Created - {event.src_path.replace('\\', '/')} - {timestamp}\n"
+                        _write_log_file(log_string)
 
-                    elif event.event_type == 'modified':
-                        timestamp = time.strftime("%H:%M:%S %d/%m/%Y", time.localtime())
-                        f = str(event.src_path).rsplit('.', maxsplit=1)
-                        if len(f) > 1 and f[-1].lower() in _SCOPED_FILE_EXTENSIONS:
-                            print(f"FILE MODIFIED - {event.src_path.replace('\\', '/')} - {timestamp}")
-                            log_string = f"FILE MODIFIED - {event.src_path.replace('\\', '/')} - {timestamp}\n"
-                            _write_log_file(log_string)
+                elif event.event_type == 'modified':
+                    timestamp = time.strftime("%H:%M:%S %d/%m/%Y", time.localtime())
+                    f = str(event.src_path).rsplit('.', maxsplit=1)
+                    if len(f) > 1 and f[-1].lower() in _SCOPED_FILE_EXTENSIONS:
+                        print(f"FILE MODIFIED - {event.src_path.replace('\\', '/')} - {timestamp}")
+                        log_string = f"FILE MODIFIED - {event.src_path.replace('\\', '/')} - {timestamp}\n"
+                        _write_log_file(log_string)
 
-                    elif event.event_type == 'deleted':
-                        timestamp = time.strftime("%H:%M:%S %d/%m/%Y", time.localtime())
-                        f = str(event.src_path).rsplit('.', maxsplit=1)
-                        if len(f) > 1 and f[-1].lower() in _SCOPED_FILE_EXTENSIONS:
-                            print(f"FILE DELETED - {event.src_path.replace('\\', '/')} - {timestamp}")
-                            log_string = f"FILE DELETED - {event.src_path.replace('\\', '/')} - {timestamp}\n"
-                            _write_log_file(log_string)
+                elif event.event_type == 'deleted':
+                    timestamp = time.strftime("%H:%M:%S %d/%m/%Y", time.localtime())
+                    f = str(event.src_path).rsplit('.', maxsplit=1)
+                    if len(f) > 1 and f[-1].lower() in _SCOPED_FILE_EXTENSIONS:
+                        print(f"FILE DELETED - {event.src_path.replace('\\', '/')} - {timestamp}")
+                        log_string = f"FILE DELETED - {event.src_path.replace('\\', '/')} - {timestamp}\n"
+                        _write_log_file(log_string)
             else:
                 if event.event_type == 'created':
                     timestamp = time.strftime("%H:%M:%S %d/%m/%Y", time.localtime())
