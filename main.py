@@ -17,7 +17,7 @@ def main():
                 inp = input()
             match int(inp):
                 case 1:
-                    bl = uauth.setup_credentials()
+                    uauth.setup_credentials()
                 case 2:
                     bl = uauth.login()
                 case 3:
