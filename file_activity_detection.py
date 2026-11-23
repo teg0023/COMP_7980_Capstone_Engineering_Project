@@ -120,10 +120,10 @@ class FileActivityHandler(FileSystemEventHandler):
                     return
 
                 suspicious_timestamp = time.strftime("%H:%M:%S %d/%m/%Y", time.localtime())
-                print(f"SUSPICIOUS ACTIVITY DETECTED: Access to another user's directory and files! - {suspicious_timestamp}")
-                print(f"\tUSER DIRECTORY ACCESSED: {event.src_path.replace('\\', '/').split('/', maxsplit=3)[1]}/{event.src_path.replace('\\', '/').split('/', maxsplit=3)[2]}")
-                suspicious_string = f"SUSPICIOUS ACTIVITY DETECTED: Access to another user's directory and files! - {suspicious_timestamp}\n"
-                suspicious_string += f"\tUSER DIRECTORY ACCESSED: {event.src_path.replace('\\', '/').split('/', maxsplit=3)[1]}/{event.src_path.replace('\\', '/').split('/', maxsplit=3)[2]}\n"
+                print(f"SUSPICIOUS ACTIVITY DETECTED: {suspicious_timestamp}")
+                print(f"\tUSER DIRECTORY: {event.src_path.replace('\\', '/').split('/', maxsplit=3)[1]}/{event.src_path.replace('\\', '/').split('/', maxsplit=3)[2]}")
+                suspicious_string = f"SUSPICIOUS ACTIVITY DETECTED: {suspicious_timestamp}\n"
+                suspicious_string += f"\tUSER DIRECTORY: {event.src_path.replace('\\', '/').split('/', maxsplit=3)[1]}/{event.src_path.replace('\\', '/').split('/', maxsplit=3)[2]}\n"
                 _write_log_file(suspicious_string)
                 notification.notify(title="SUSPICIOUS ACTIVITY ALERT", message=suspicious_string, timeout=10)
 
